@@ -1,0 +1,4 @@
+horizon,train_rows,train_positive,train_last_decision_step,train_last_label_step,train_alert_budget,eligible_rows_total
+1,2042,134,479,479,0.1909892262487757,10578
+4,2010,420,476,479,0.19203980099502488,10578
+8,1977,817,471,478,0.19423368740515934,10578

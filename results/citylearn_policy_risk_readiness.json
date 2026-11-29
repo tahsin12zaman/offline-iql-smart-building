@@ -1,0 +1,542 @@
+{
+  "purpose": "policy-decision-risk-data-readiness",
+  "status": "diagnostic_only",
+  "dataset": {
+    "path": "/home/user/BRAC/753/offline-iql-project/data/citylearn_logged_multi.npz",
+    "exists": true,
+    "keys": [
+      "observations",
+      "actions",
+      "rewards",
+      "terminals",
+      "episode_ids",
+      "action_low",
+      "action_high",
+      "env_name",
+      "schema_path",
+      "episodes",
+      "max_steps_per_episode",
+      "noise_std",
+      "seed"
+    ],
+    "arrays": {
+      "observations": {
+        "shape": [
+          21570,
+          52
+        ],
+        "dtype": "float32"
+      },
+      "actions": {
+        "shape": [
+          21570,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "rewards": {
+        "shape": [
+          21570,
+          1
+        ],
+        "dtype": "float32"
+      },
+      "terminals": {
+        "shape": [
+          21570
+        ],
+        "dtype": "bool"
+      },
+      "episode_ids": {
+        "shape": [
+          21570
+        ],
+        "dtype": "int32"
+      },
+      "action_low": {
+        "shape": [
+          9
+        ],
+        "dtype": "float32"
+      },
+      "action_high": {
+        "shape": [
+          9
+        ],
+        "dtype": "float32"
+      },
+      "env_name": {
+        "shape": [],
+        "dtype": "<U29"
+      },
+      "schema_path": {
+        "shape": [],
+        "dtype": "<U134"
+      },
+      "episodes": {
+        "shape": [],
+        "dtype": "int64"
+      },
+      "max_steps_per_episode": {
+        "shape": [],
+        "dtype": "int64"
+      },
+      "noise_std": {
+        "shape": [],
+        "dtype": "float64"
+      },
+      "seed": {
+        "shape": [],
+        "dtype": "int64"
+      }
+    },
+    "missing_core_arrays": [],
+    "transitions": 21570,
+    "observation_dim": 52,
+    "action_dim": 9,
+    "observations_all_finite": true,
+    "actions_all_finite": true,
+    "rewards_all_finite": true,
+    "episodes": 30,
+    "episode_lengths": [
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719,
+      719
+    ],
+    "unique_observation_trajectories": 1,
+    "unique_action_trajectories": 30,
+    "duplicated_observation_trajectories": 29,
+    "fraction_near_deterministic_timestep_features": 1.0,
+    "median_timestep_feature_std": 0.0
+  },
+  "results_tables": {
+    "citylearn_temporal_vs_heuristic_runs.csv": {
+      "path": "/home/user/BRAC/753/offline-iql-project/results/citylearn_temporal_vs_heuristic_runs.csv",
+      "exists": true,
+      "rows": 90,
+      "columns": [
+        "reward",
+        "steps",
+        "net_electricity_consumption",
+        "electricity_cost",
+        "carbon_emission",
+        "peak_net_electricity",
+        "building_1_occupied_count",
+        "building_1_violation_count",
+        "building_1_overheating_discomfort",
+        "building_1_overcooling_violation_count",
+        "building_1_overcooling_discomfort",
+        "building_1_within_band_cool_count",
+        "building_1_within_band_cool_rate",
+        "building_1_combined_violation_count",
+        "building_1_combined_discomfort",
+        "building_2_occupied_count",
+        "building_2_violation_count",
+        "building_2_overheating_discomfort",
+        "building_2_overcooling_violation_count",
+        "building_2_overcooling_discomfort",
+        "building_2_within_band_cool_count",
+        "building_2_within_band_cool_rate",
+        "building_2_combined_violation_count",
+        "building_2_combined_discomfort",
+        "building_3_occupied_count",
+        "building_3_violation_count",
+        "building_3_overheating_discomfort",
+        "building_3_overcooling_violation_count",
+        "building_3_overcooling_discomfort",
+        "building_3_within_band_cool_count",
+        "building_3_within_band_cool_rate",
+        "building_3_combined_violation_count",
+        "building_3_combined_discomfort",
+        "worst_building_overheating_discomfort",
+        "worst_building_overcooling_discomfort",
+        "worst_building_combined_discomfort",
+        "seed",
+        "shift_family",
+        "condition",
+        "forecast_bias",
+        "controller",
+        "schema",
+        "risk_margin_c",
+        "window_steps",
+        "detector_used",
+        "noise_indoor_c",
+        "noise_outdoor_c",
+        "noise_solar_relative",
+        "calibrated_temporal_p99",
+        "low_trust_fraction",
+        "intervention_count",
+        "risk_exposure_count",
+        "preemptive_intervention_count"
+      ],
+      "time_columns": [],
+      "risk_feature_columns": [
+        "building_1_occupied_count",
+        "building_1_overcooling_violation_count",
+        "building_1_overcooling_discomfort",
+        "building_2_occupied_count",
+        "building_2_overcooling_violation_count",
+        "building_2_overcooling_discomfort",
+        "building_3_occupied_count",
+        "building_3_overcooling_violation_count",
+        "building_3_overcooling_discomfort",
+        "worst_building_overcooling_discomfort",
+        "forecast_bias",
+        "noise_solar_relative"
+      ],
+      "action_columns": [
+        "controller",
+        "low_trust_fraction"
+      ],
+      "outcome_columns": [
+        "reward",
+        "building_1_violation_count",
+        "building_1_overheating_discomfort",
+        "building_1_overcooling_violation_count",
+        "building_1_overcooling_discomfort",
+        "building_1_combined_violation_count",
+        "building_1_combined_discomfort",
+        "building_2_violation_count",
+        "building_2_overheating_discomfort",
+        "building_2_overcooling_violation_count",
+        "building_2_overcooling_discomfort",
+        "building_2_combined_violation_count",
+        "building_2_combined_discomfort",
+        "building_3_violation_count",
+        "building_3_overheating_discomfort",
+        "building_3_overcooling_violation_count",
+        "building_3_overcooling_discomfort",
+        "building_3_combined_violation_count",
+        "building_3_combined_discomfort",
+        "worst_building_overheating_discomfort",
+        "worst_building_overcooling_discomfort",
+        "worst_building_combined_discomfort"
+      ],
+      "potential_per_step_action_and_outcome_fields": false,
+      "caution": "Column presence does not establish that labels are next-step outcomes, that all decisions are included, or that features are available at decision time."
+    },
+    "citylearn_temporal_vs_heuristic_paired.csv": {
+      "path": "/home/user/BRAC/753/offline-iql-project/results/citylearn_temporal_vs_heuristic_paired.csv",
+      "exists": true,
+      "rows": 60,
+      "columns": [
+        "seed",
+        "shift_family",
+        "condition",
+        "forecast_bias",
+        "candidate",
+        "baseline",
+        "combined_discomfort_reduction_pct",
+        "overheating_reduction_pct",
+        "energy_change_pct",
+        "reward_change",
+        "intervention_change",
+        "temporal_discomfort",
+        "baseline_discomfort",
+        "temporal_energy",
+        "baseline_energy",
+        "temporal_low_trust_fraction",
+        "temporal_dominates",
+        "baseline_dominates"
+      ],
+      "time_columns": [],
+      "risk_feature_columns": [
+        "forecast_bias"
+      ],
+      "action_columns": [
+        "temporal_low_trust_fraction"
+      ],
+      "outcome_columns": [
+        "combined_discomfort_reduction_pct",
+        "energy_change_pct",
+        "reward_change",
+        "temporal_discomfort",
+        "baseline_discomfort",
+        "temporal_energy",
+        "baseline_energy"
+      ],
+      "potential_per_step_action_and_outcome_fields": false,
+      "caution": "Column presence does not establish that labels are next-step outcomes, that all decisions are included, or that features are available at decision time."
+    },
+    "citylearn_temporal_vs_heuristic_events.csv": {
+      "path": "/home/user/BRAC/753/offline-iql-project/results/citylearn_temporal_vs_heuristic_events.csv",
+      "exists": true,
+      "rows": 21807,
+      "columns": [
+        "seed",
+        "shift_family",
+        "condition",
+        "controller",
+        "step",
+        "building",
+        "reason",
+        "original_cooling_action",
+        "fallback_cooling_action",
+        "temporal_score",
+        "low_trust"
+      ],
+      "time_columns": [
+        "step"
+      ],
+      "risk_feature_columns": [
+        "original_cooling_action",
+        "fallback_cooling_action"
+      ],
+      "action_columns": [
+        "controller",
+        "original_cooling_action",
+        "fallback_cooling_action"
+      ],
+      "outcome_columns": [],
+      "potential_per_step_action_and_outcome_fields": false,
+      "caution": "Column presence does not establish that labels are next-step outcomes, that all decisions are included, or that features are available at decision time."
+    },
+    "citylearn_trust_aware_trace.csv": {
+      "path": "/home/user/BRAC/753/offline-iql-project/results/citylearn_trust_aware_trace.csv",
+      "exists": true,
+      "rows": 14380,
+      "columns": [
+        "scenario",
+        "shift_c",
+        "controller",
+        "controller_key",
+        "step",
+        "ood_score",
+        "ood_threshold",
+        "low_trust",
+        "interventions"
+      ],
+      "time_columns": [
+        "step"
+      ],
+      "risk_feature_columns": [],
+      "action_columns": [
+        "controller",
+        "controller_key"
+      ],
+      "outcome_columns": [],
+      "potential_per_step_action_and_outcome_fields": false,
+      "caution": "Column presence does not establish that labels are next-step outcomes, that all decisions are included, or that features are available at decision time."
+    },
+    "citylearn_shared_noisy_observations_runs.csv": {
+      "path": "/home/user/BRAC/753/offline-iql-project/results/citylearn_shared_noisy_observations_runs.csv",
+      "exists": true,
+      "rows": 90,
+      "columns": [
+        "reward",
+        "steps",
+        "net_electricity_consumption",
+        "electricity_cost",
+        "carbon_emission",
+        "peak_net_electricity",
+        "building_1_occupied_count",
+        "building_1_violation_count",
+        "building_1_overheating_discomfort",
+        "building_1_overcooling_violation_count",
+        "building_1_overcooling_discomfort",
+        "building_1_within_band_cool_count",
+        "building_1_within_band_cool_rate",
+        "building_1_combined_violation_count",
+        "building_1_combined_discomfort",
+        "building_2_occupied_count",
+        "building_2_violation_count",
+        "building_2_overheating_discomfort",
+        "building_2_overcooling_violation_count",
+        "building_2_overcooling_discomfort",
+        "building_2_within_band_cool_count",
+        "building_2_within_band_cool_rate",
+        "building_2_combined_violation_count",
+        "building_2_combined_discomfort",
+        "building_3_occupied_count",
+        "building_3_violation_count",
+        "building_3_overheating_discomfort",
+        "building_3_overcooling_violation_count",
+        "building_3_overcooling_discomfort",
+        "building_3_within_band_cool_count",
+        "building_3_within_band_cool_rate",
+        "building_3_combined_violation_count",
+        "building_3_combined_discomfort",
+        "worst_building_overheating_discomfort",
+        "worst_building_overcooling_discomfort",
+        "worst_building_combined_discomfort",
+        "controller_key",
+        "controller",
+        "forecast_bias",
+        "forecast_scale",
+        "mean_ood_score",
+        "p99_ood_score",
+        "low_trust_steps",
+        "low_trust_fraction",
+        "intervention_count",
+        "risk_margin_c",
+        "building_1_intervention_count",
+        "building_2_intervention_count",
+        "building_3_intervention_count",
+        "reason_comfort_violation",
+        "reason_hard_guardrail_violation",
+        "reason_low_trust_and_violation",
+        "reason_low_trust_and_thermal_risk",
+        "seed",
+        "shift_family",
+        "condition",
+        "detector_window",
+        "detector_p99",
+        "policy_calls",
+        "detector_calls",
+        "noise_profile",
+        "comfort_guardrail_source"
+      ],
+      "time_columns": [],
+      "risk_feature_columns": [
+        "building_1_occupied_count",
+        "building_1_overcooling_violation_count",
+        "building_1_overcooling_discomfort",
+        "building_2_occupied_count",
+        "building_2_overcooling_violation_count",
+        "building_2_overcooling_discomfort",
+        "building_3_occupied_count",
+        "building_3_overcooling_violation_count",
+        "building_3_overcooling_discomfort",
+        "worst_building_overcooling_discomfort",
+        "forecast_bias",
+        "forecast_scale"
+      ],
+      "action_columns": [
+        "controller_key",
+        "controller",
+        "low_trust_fraction"
+      ],
+      "outcome_columns": [
+        "reward",
+        "building_1_violation_count",
+        "building_1_overheating_discomfort",
+        "building_1_overcooling_violation_count",
+        "building_1_overcooling_discomfort",
+        "building_1_combined_violation_count",
+        "building_1_combined_discomfort",
+        "building_2_violation_count",
+        "building_2_overheating_discomfort",
+        "building_2_overcooling_violation_count",
+        "building_2_overcooling_discomfort",
+        "building_2_combined_violation_count",
+        "building_2_combined_discomfort",
+        "building_3_violation_count",
+        "building_3_overheating_discomfort",
+        "building_3_overcooling_violation_count",
+        "building_3_overcooling_discomfort",
+        "building_3_combined_violation_count",
+        "building_3_combined_discomfort",
+        "worst_building_overheating_discomfort",
+        "worst_building_overcooling_discomfort",
+        "worst_building_combined_discomfort",
+        "reason_comfort_violation",
+        "reason_hard_guardrail_violation",
+        "reason_low_trust_and_violation",
+        "comfort_guardrail_source"
+      ],
+      "potential_per_step_action_and_outcome_fields": false,
+      "caution": "Column presence does not establish that labels are next-step outcomes, that all decisions are included, or that features are available at decision time."
+    },
+    "citylearn_shared_noisy_observations_aggregate.csv": {
+      "path": "/home/user/BRAC/753/offline-iql-project/results/citylearn_shared_noisy_observations_aggregate.csv",
+      "exists": true,
+      "rows": 12,
+      "columns": [
+        "shift_family",
+        "condition",
+        "forecast_bias",
+        "controller",
+        "n_seeds",
+        "mean_low_trust_fraction",
+        "comfort_reduction_vs_guarded_pct_mean",
+        "comfort_reduction_vs_guarded_pct_ci95_halfwidth",
+        "energy_change_vs_guarded_pct_mean",
+        "energy_change_vs_guarded_pct_ci95_halfwidth",
+        "reward_change_vs_guarded_mean",
+        "reward_change_vs_guarded_ci95_halfwidth",
+        "intervention_change_vs_guarded_mean",
+        "intervention_change_vs_guarded_ci95_halfwidth"
+      ],
+      "time_columns": [],
+      "risk_feature_columns": [
+        "forecast_bias"
+      ],
+      "action_columns": [
+        "controller",
+        "mean_low_trust_fraction"
+      ],
+      "outcome_columns": [
+        "comfort_reduction_vs_guarded_pct_mean",
+        "comfort_reduction_vs_guarded_pct_ci95_halfwidth",
+        "energy_change_vs_guarded_pct_mean",
+        "energy_change_vs_guarded_pct_ci95_halfwidth",
+        "reward_change_vs_guarded_mean",
+        "reward_change_vs_guarded_ci95_halfwidth"
+      ],
+      "potential_per_step_action_and_outcome_fields": false,
+      "caution": "Column presence does not establish that labels are next-step outcomes, that all decisions are included, or that features are available at decision time."
+    },
+    "citylearn_policy_feature_sensitivity.csv": {
+      "path": "/home/user/BRAC/753/offline-iql-project/results/citylearn_policy_feature_sensitivity.csv",
+      "exists": true,
+      "rows": 49,
+      "columns": [
+        "feature_index",
+        "feature_name",
+        "global_std",
+        "perturbation",
+        "evaluated_steps",
+        "mean_action_sensitivity",
+        "mean_cooling_action_sensitivity",
+        "mean_max_action_dimension_change"
+      ],
+      "time_columns": [],
+      "risk_feature_columns": [
+        "mean_cooling_action_sensitivity"
+      ],
+      "action_columns": [
+        "mean_action_sensitivity",
+        "mean_cooling_action_sensitivity",
+        "mean_max_action_dimension_change"
+      ],
+      "outcome_columns": [],
+      "potential_per_step_action_and_outcome_fields": false,
+      "caution": "Column presence does not establish that labels are next-step outcomes, that all decisions are included, or that features are available at decision time."
+    }
+  },
+  "recommendations": [
+    "Check duplicated nominal trajectories before any train/test split; split by genuinely independent episode/weather/building conditions.",
+    "Most time-aligned feature values are nearly fixed across episodes; avoid treating nominal episode IDs as independent environments.",
+    "Offline transitions contain rewards but do not automatically provide counterfactual comfort outcomes for an unexecuted fallback action.",
+    "Current inspected exports do not clearly contain a full per-decision observation + proposed action + next-step comfort label table. Build an explicit trace collector before training a risk estimator.",
+    "Before fitting any risk model: define target (next-step comfort violation), allowed current-time features, held-out shift episodes, and a matched non-OOD heuristic baseline.",
+    "Do not train/tune on the same shifted scenarios used for the final trust-vs-heuristic comparison."
+  ]
+}

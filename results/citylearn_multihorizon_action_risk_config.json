@@ -1,0 +1,19 @@
+{
+  "input": "/home/user/BRAC/753/offline-iql-project/results/citylearn_decision_risk_development_decisions.csv",
+  "training_condition": "Original",
+  "training_end_exclusive": 480,
+  "validation_start_inclusive": 480,
+  "horizons": [
+    1,
+    4,
+    8
+  ],
+  "training_label_rule": "all post-action outcomes must be before validation start",
+  "target": "any observed post-step overheating in the next h executed IQL steps",
+  "eligible": "currently occupied and no combined comfort violation",
+  "features_state": "current thermal state, building identity",
+  "features_action": "same state plus IQL proposed cooling action",
+  "warning": "future IQL actions contribute to multi-step labels; NOT current-action causal effect",
+  "split": "exploratory temporal block only; same weather across policies/solar biases",
+  "final_validation": "requires independent unseen weather/building trajectories"
+}

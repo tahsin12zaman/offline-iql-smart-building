@@ -1,0 +1,32 @@
+{
+  "experiment": "matched_temporal_vs_proactive_shared_noisy_observation",
+  "policy_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "conditions": [
+    "Original",
+    "+1C",
+    "-25%",
+    "-10%",
+    "+10%",
+    "+25%"
+  ],
+  "steps": 719,
+  "window": 24,
+  "risk_margin": 0.5,
+  "calibration_seeds": 24,
+  "threshold": 1.0961538359935676,
+  "noise_indoor_c": 0.1,
+  "noise_outdoor_c": 0.1,
+  "noise_solar_relative": 0.01,
+  "reference": "/home/user/BRAC/753/offline-iql-project/results/citylearn_time_conditioned_reference.npz",
+  "ensemble_dir": "/home/user/BRAC/753/offline-iql-project/results/trust_ensemble",
+  "calibration": "nominal_reference_plus_independent_synthetic_noise",
+  "detector_input": "same_noisy_observation_as_IQL",
+  "fallback_and_guardrail": "clean_simulator_oracle",
+  "forecast_shift": "multiplicative_bias_to_six_solar_forecast_observation_features"
+}

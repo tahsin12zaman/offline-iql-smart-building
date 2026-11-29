@@ -1,0 +1,34 @@
+{
+  "purpose": "factual_decision_outcome_trace_only",
+  "policy_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "conditions": [
+    "Original",
+    "+1C",
+    "-10%",
+    "+10%"
+  ],
+  "controllers": [
+    "iql",
+    "proactive_no_ood"
+  ],
+  "max_steps": 719,
+  "risk_margin_c": 0.5,
+  "noise_indoor_c": 0.1,
+  "noise_outdoor_c": 0.1,
+  "noise_solar_rel": 0.01,
+  "row_count": 86280,
+  "labeled_next_completed": 86280,
+  "overheat_labels": 28913,
+  "combined_discomfort_labels": 32997,
+  "duplicate_nominal_offline_episodes": 29,
+  "environment_independence": "not_established_same_weather_trajectory",
+  "labels": "post_step_completed_state_under_executed_joint_action",
+  "causal_effect_claim": "none; no counterfactual fallback outcome",
+  "oracle_assisted": "yes: completed simulator thermal state, RBC fallback"
+}

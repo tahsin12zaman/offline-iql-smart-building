@@ -1,0 +1,169 @@
+{
+  "train": {
+    "train_rows": 2042,
+    "positive": 134,
+    "train_ending_step_exclusive": 480,
+    "nominal_shift_rows": 2400,
+    "exogenous_q95": 0.20572810091636037,
+    "exogenous_q99": 0.24436896575841094,
+    "cutoffs": {
+      "0.1": 0.20882078505533516,
+      "0.2": 0.10376681905356239,
+      "0.3": 0.04766101792264023,
+      "0.4": 0.020683887186747844
+    },
+    "risk_model_features": "thermal state and building identity (NO proposed action)",
+    "ood_features": "exogenous outdoor temperature and solar forecast only"
+  },
+  "conditions": [
+    "+1C",
+    "-10%",
+    "+10%"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "max_steps": 719,
+  "candidates": [
+    {
+      "mode": "proactive",
+      "parameter": "margin=0.25",
+      "margin": 0.25,
+      "cutoff": null,
+      "strength": 0.0,
+      "budget": null
+    },
+    {
+      "mode": "proactive",
+      "parameter": "margin=0.5",
+      "margin": 0.5,
+      "cutoff": null,
+      "strength": 0.0,
+      "budget": null
+    },
+    {
+      "mode": "proactive",
+      "parameter": "margin=0.75",
+      "margin": 0.75,
+      "cutoff": null,
+      "strength": 0.0,
+      "budget": null
+    },
+    {
+      "mode": "proactive",
+      "parameter": "margin=1",
+      "margin": 1.0,
+      "cutoff": null,
+      "strength": 0.0,
+      "budget": null
+    },
+    {
+      "mode": "risk_only",
+      "parameter": "budget=0.1",
+      "margin": null,
+      "cutoff": 0.20882078505533516,
+      "strength": 0.0,
+      "budget": 0.1
+    },
+    {
+      "mode": "risk_plus_ood",
+      "parameter": "budget=0.1;lambda=0.05",
+      "margin": null,
+      "cutoff": 0.20882078505533516,
+      "strength": 0.05,
+      "budget": 0.1
+    },
+    {
+      "mode": "risk_plus_ood",
+      "parameter": "budget=0.1;lambda=0.1",
+      "margin": null,
+      "cutoff": 0.20882078505533516,
+      "strength": 0.1,
+      "budget": 0.1
+    },
+    {
+      "mode": "risk_only",
+      "parameter": "budget=0.2",
+      "margin": null,
+      "cutoff": 0.10376681905356239,
+      "strength": 0.0,
+      "budget": 0.2
+    },
+    {
+      "mode": "risk_plus_ood",
+      "parameter": "budget=0.2;lambda=0.05",
+      "margin": null,
+      "cutoff": 0.10376681905356239,
+      "strength": 0.05,
+      "budget": 0.2
+    },
+    {
+      "mode": "risk_plus_ood",
+      "parameter": "budget=0.2;lambda=0.1",
+      "margin": null,
+      "cutoff": 0.10376681905356239,
+      "strength": 0.1,
+      "budget": 0.2
+    },
+    {
+      "mode": "risk_only",
+      "parameter": "budget=0.3",
+      "margin": null,
+      "cutoff": 0.04766101792264023,
+      "strength": 0.0,
+      "budget": 0.3
+    },
+    {
+      "mode": "risk_plus_ood",
+      "parameter": "budget=0.3;lambda=0.05",
+      "margin": null,
+      "cutoff": 0.04766101792264023,
+      "strength": 0.05,
+      "budget": 0.3
+    },
+    {
+      "mode": "risk_plus_ood",
+      "parameter": "budget=0.3;lambda=0.1",
+      "margin": null,
+      "cutoff": 0.04766101792264023,
+      "strength": 0.1,
+      "budget": 0.3
+    },
+    {
+      "mode": "risk_only",
+      "parameter": "budget=0.4",
+      "margin": null,
+      "cutoff": 0.020683887186747844,
+      "strength": 0.0,
+      "budget": 0.4
+    },
+    {
+      "mode": "risk_plus_ood",
+      "parameter": "budget=0.4;lambda=0.05",
+      "margin": null,
+      "cutoff": 0.020683887186747844,
+      "strength": 0.05,
+      "budget": 0.4
+    },
+    {
+      "mode": "risk_plus_ood",
+      "parameter": "budget=0.4;lambda=0.1",
+      "margin": null,
+      "cutoff": 0.020683887186747844,
+      "strength": 0.1,
+      "budget": 0.4
+    }
+  ],
+  "goal": "screen risk-only and risk+OOD vs tuned proactive on development conditions",
+  "outcome": "worst building combined comfort violation rate vs total net electricity",
+  "independence": "NOT independent weather: solar biases and seeds share trajectories",
+  "data_leakage": "training only factual early Original IQL decisions",
+  "data_access": "oracle clean completed simulator state and clean RBC input; same for all modes",
+  "frozen_candidates": false,
+  "external_scenarios": false,
+  "final_claim": "NOT justified without independent unseen weather/building trajectories"
+}

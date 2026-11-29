@@ -1,0 +1,39 @@
+{
+  "training_condition": "Original",
+  "training_time_steps": "0..479",
+  "validation_time_steps": "480..718",
+  "training_rows": 2042,
+  "training_positive": 134,
+  "training_heuristic_alert_budget": 0.1909892262487757,
+  "training_conditions_used_for_fit": [
+    "Original"
+  ],
+  "evaluation_conditions": [
+    "+10%",
+    "+1C",
+    "-10%",
+    "Original"
+  ],
+  "target": "Observed next-step overheating onset under executed IQL joint action",
+  "eligibility": "Occupied and not currently in combined comfort violation",
+  "model_features_current_state": [
+    "decision_distance_to_upper_c",
+    "decision_indoor_temperature",
+    "decision_cooling_setpoint",
+    "decision_comfort_band",
+    "building"
+  ],
+  "model_features_action_aware": [
+    "decision_distance_to_upper_c",
+    "decision_indoor_temperature",
+    "decision_cooling_setpoint",
+    "decision_comfort_band",
+    "proposed_cooling_action",
+    "building"
+  ],
+  "no_post_or_outcome_features": true,
+  "grouping_warning": "Policy seeds share weather and building conditions",
+  "solar_warning": "Solar-bias scenarios share original physical weather",
+  "evaluation_type": "Exploratory blocked-time feasibility",
+  "causal_warning": "Observational association only; no counterfactual intervention effect"
+}
