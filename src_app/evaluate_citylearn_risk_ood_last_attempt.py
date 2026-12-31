@@ -83,7 +83,14 @@ def candidate_spec(margins, budgets, lambdas, cutoffs):
 
 
 def trigger_for_state(state, *, mode, risk, ood_severity, margin, cutoff, strength):
-    """Shared hard guardrail; avoid proactive fallback on overcooled states."""
+    """Shared thermal guardrail and bounded, *conditional* OOD risk adjustment.
+
+    `strength` is now a RELATIVE risk multiplier (e.g. 0.1 = up to 10%).
+    OOD cannot independently force fallback at zero/low risk; its incremental
+    intervention must be close to the upper thermal boundary. The common
+    no-preemptive-cooling-below-setpoint rule applies to all controllers.
+    This mitigates a failure mode; it does NOT establish controller benefit.
+    """
     if state is None:
         return False, 'no_completed_state'
     if bool(state['violation']):
@@ -93,19 +100,44 @@ def trigger_for_state(state, *, mode, risk, ood_severity, margin, cutoff, streng
     t = float(state['indoor_temperature'])
     sp = float(state['cooling_setpoint'])
     band = float(state['comfort_band'])
-    if t < sp - band:
-        return False, 'already_overcooled'
+    if not np.isfinite([t, sp, band]).all():
+        raise ValueError('Nonfinite thermal state')
+    # A fallback intended to prevent overheating must not proactively cool an
+    # already-below-setpoint building. Hard overheating violations are above.
+    if t < sp:
+        return False, 'below_setpoint'
     if mode == 'proactive':
         flag = t > sp + band - float(margin)
         return bool(flag), 'proactive_margin' if flag else 'none'
     if risk is None or not np.isfinite(risk):
         return False, 'invalid_risk'
+    risk = float(risk)
+    if not (0 <= risk <= 1):
+        raise ValueError('Risk probability must be in [0, 1]')
+    if cutoff is None or not np.isfinite(cutoff) or not 0 < cutoff <= 1:
+        raise ValueError('Risk cutoff must be in (0, 1]')
+    # Evaluate the exact same base risk policy in both arms.
+    base_alarm = risk >= cutoff
     if mode == 'risk_only':
-        flag = risk >= cutoff
-        return bool(flag), 'risk_only' if flag else 'none'
+        return base_alarm, 'risk_only' if base_alarm else 'none'
     if mode == 'risk_plus_ood':
-        flag = risk + float(strength) * float(ood_severity) >= cutoff
-        return bool(flag), 'risk_and_ood' if flag else 'none'
+        if base_alarm:
+            return True, 'risk_base'
+        if not np.isfinite([ood_severity, strength]).all() or strength < 0:
+            raise ValueError('OOD severity/weight must be finite and nonnegative')
+        if ood_severity <= 0 or strength == 0:
+            return False, 'none'
+        # Only add OOD-triggered *incremental* interventions in a plausible
+        # overheating region, not across every safe occupied timestep.
+        if t < sp + band - 0.75:
+            return False, 'outside_incremental_thermal_zone'
+        # In contrast to the old ADDITIVE boost, risk=0 stays exactly zero.
+        # Cap the extra relative weighting to 50%; no OOD term can itself
+        # exceed the (possibly very small) training-calibrated risk threshold.
+        boosted_risk = risk * (1.0 + min(float(strength), 0.5)
+                                     * float(np.clip(ood_severity, 0., 1.)))
+        alarm = boosted_risk >= cutoff
+        return bool(alarm), 'ood_incremental' if alarm else 'none'
     raise ValueError(mode)
 
 
@@ -276,6 +308,7 @@ def run_one(*, policy, spec, seed, scenario, model, nominal_mean, original_indic
                        risk_budget=spec['budget'], ood_lambda=spec['strength'],
                        interventions=int(triggers), actual_action_changes=int(changed),
                        ood_alert_fraction=float(ood_events / max(n_steps, 1)),
+                       incremental_ood_interventions=int(reasons.get('ood_incremental', 0)),
                        reasons=json.dumps(reasons, sort_keys=True))
         return metrics
     finally:
@@ -291,6 +324,7 @@ def compare_pareto(rows):
                    mean_worst_combined=('worst_building_combined_discomfort', 'mean'),
                    mean_net_electricity=('net_electricity_consumption', 'mean'),
                    mean_interventions=('interventions', 'mean'),
+                   mean_incremental_ood_interventions=('incremental_ood_interventions', 'mean'),
                    mean_ood_alert_fraction=('ood_alert_fraction', 'mean')))
     report['development_pareto'] = True
     for i, row in report.iterrows():
@@ -327,6 +361,7 @@ def paired_ood_increment(detail):
                  mean_discomfort_delta=('delta_worst_building_combined_discomfort', 'mean'),
                  mean_energy_delta=('delta_net_electricity_consumption', 'mean'),
                  mean_intervention_delta=('delta_interventions', 'mean'),
+                 mean_incremental_ood_interventions=('incremental_ood_interventions', 'mean'),
                  simultaneous_win_fraction=('simultaneous_win', 'mean')))
 
 
@@ -445,13 +480,15 @@ def main(argv=None):
                   independence='NOT independent weather: solar biases and seeds share trajectories',
                   data_leakage='training only factual early Original IQL decisions',
                   data_access='oracle clean completed simulator state and clean RBC input; same for all modes',
+                  design_change='bounded relative OOD risk adjustment, near-upper-only incremental fallback, shared below-setpoint suppression',
                   frozen_candidates=bool(a.frozen_candidates),
                   external_scenarios=bool(a.scenarios_json),
                   final_claim='NOT justified without independent unseen weather/building trajectories')
     Path(str(output) + '_config.json').write_text(json.dumps(config, indent=2))
     print('\nDEVELOPMENT PARETO SUMMARY (not held-out evidence)')
     print(summary[['controller', 'parameter', 'runs', 'mean_worst_combined',
-                   'mean_net_electricity', 'mean_interventions', 'development_pareto']]
+                   'mean_net_electricity', 'mean_interventions',
+                   'mean_incremental_ood_interventions', 'development_pareto']]
           .to_string(index=False, float_format=lambda x: f'{x:.5f}'))
     print('\nOOD MINUS MATCHED RISK-ONLY (same cutoff, development only)')
     print(increment.to_string(index=False, float_format=lambda x: f'{x:+.5f}'))
