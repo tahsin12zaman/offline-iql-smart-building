@@ -16,13 +16,14 @@ from uuid import uuid4
 import numpy as np
 import pandas as pd
 
-from run_citylearn_project import ROOT, MODES, WINDOWS
+from citylearn_project_scenarios import SCENARIOS, SCENARIO_NAMES
+from run_citylearn_project import ROOT, MODES, LEGACY_MODES, V2_MODES, WINDOWS
 
 RESULTS = ROOT / 'results'
 RUNNER = ROOT / 'src_app' / 'run_citylearn_project.py'
 NAMES = dict(iql='Original IQL', fixed_step='Fixed-step IQL',
              dynamics_constant='Dynamics-aware · constant',
-             dynamics_adaptive='Dynamics-aware · adaptive')
+             dynamics_adaptive='Dynamics-aware · adaptive', resource_aware='Resource-aware outage dispatch', resource_ready='Resource-aware + battery readiness')
 WINDOW_NAMES = dict(benchmark='Normal-operation benchmark (504–718)',
                     outage_demo='Outage-inclusive demonstration (324–718)')
 TRACE_FIELDS = {'window','controller','step','building','occupied','outage',
@@ -60,14 +61,32 @@ def load_results(prefix):
     p=paths(prefix)
     with p['config'].open() as f:
         cfg=json.load(f)
+    scenario=cfg.get('scenario','nominal')
+    if scenario not in SCENARIOS or cfg.get('weather_shift_c',0.)!=SCENARIOS[scenario]:
+        raise ValueError('Invalid weather scenario metadata')
     t=pd.read_csv(p['trace']); s=pd.read_csv(p['summary'])
     for name,frame,fields in [('trace',t,TRACE_FIELDS),('summary',s,SUMMARY_FIELDS)]:
         missing=fields-set(frame.columns)
         if missing: raise ValueError(f'{name} missing columns: {sorted(missing)}')
-    if set(cfg['controllers'])!=set(MODES) or not cfg['windows']:
+    modes=tuple(cfg['controllers'])
+    if modes not in (LEGACY_MODES, V2_MODES, MODES) or not cfg['windows']:
         raise ValueError('Unexpected controller set or windows')
+    # V1–V3 raw SOC was a fraction; the V2/V3 dispatch and the V3
+    # stored-energy summary used incorrect units. Never silently relabel those
+    # summaries as corrected runs. V4 records both representations explicitly.
+    if cfg.get('battery_soc_units') == 'fraction_and_kwh_v4':
+        for col in ('battery_soc_kwh','battery_soc_before_fraction','battery_soc_before_kwh','battery_capacity_kwh'):
+            if col not in t.columns: raise ValueError(f'Missing corrected SOC field: {col}')
+        cap=t.battery_capacity_kwh.to_numpy(float)
+        if not np.isfinite(cap).all() or np.any(cap<=0): raise ValueError('Invalid battery capacity')
+        for fraction,energy in [('battery_soc_raw','battery_soc_kwh'),('battery_soc_before_fraction','battery_soc_before_kwh')]:
+            frac=t[fraction].to_numpy(float); eng=t[energy].to_numpy(float)
+            if not np.isfinite(frac).all() or np.any((frac < -1e-6)|(frac > 1.+1e-6)):
+                raise ValueError('Invalid normalized battery SOC')
+            if not np.allclose(eng,np.clip(frac,0.,1.)*cap,atol=1e-6,rtol=0):
+                raise ValueError(f'Battery SOC conversion mismatch: {energy}')
     windows=cfg['windows']
-    expected={(w,m) for w in windows for m in MODES}
+    expected={(w,m) for w in windows for m in modes}
     for name,frame in [('trace',t),('summary',s)]:
         if set(zip(frame.window,frame.controller))!=expected:
             raise ValueError(f'{name} contains an incomplete or unexpected run set')
@@ -81,7 +100,7 @@ def load_results(prefix):
     for w,limits in windows.items():
         if w not in WINDOWS or tuple(limits)!=WINDOWS[w]: raise ValueError('Unexpected time window')
         start,stop=limits
-        for m in MODES:
+        for m in modes:
             g=t[(t.window==w)&(t.controller==m)]
             if len(g)!=3*(stop-start) or set(g.building)!={1,2,3} or set(g.step)!=set(range(start,stop)):
                 raise ValueError(f'Incomplete trajectory: {w}/{m}')
@@ -94,7 +113,8 @@ def load_results(prefix):
     return t,s,cfg
 
 
-def launch(window, on_line):
+def launch(window, on_line, scenario="nominal"):
+    if scenario not in SCENARIOS: raise ValueError("Invalid scenario")
     if window not in {'both',*WINDOWS}: raise ValueError('Invalid window')
     if not RUNNER.is_file(): raise FileNotFoundError(RUNNER)
     RESULTS.mkdir(parents=True,exist_ok=True)
@@ -103,7 +123,7 @@ def launch(window, on_line):
     env=os.environ.copy()
     env.update(OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                PYTHONPATH=os.pathsep.join([str(ROOT/'external/CityLearn'),str(ROOT/'src_app')]))
-    cmd=[sys.executable,'-u','-X','faulthandler',str(RUNNER),'--window',window,'--out-prefix',str(prefix)]
+    cmd=[sys.executable,'-u','-X','faulthandler',str(RUNNER),'--window',window,'--scenario',scenario,'--out-prefix',str(prefix)]
     with log.open('x') as f:
         with subprocess.Popen(cmd,cwd=ROOT,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                               text=True,bufsize=1) as proc:
@@ -122,7 +142,7 @@ def launch(window, on_line):
 
 
 def compare_table(s):
-    a=s.set_index('controller').loc[list(MODES)].copy()
+    a=s.set_index('controller').loc[[m for m in MODES if m in set(s.controller)]].copy()
     a['false_safe_rate_pct']=np.where(a.predicted_safe_n>0,
                                       100*a.false_safe_n/a.predicted_safe_n.replace(0,np.nan),np.nan)
     return a
@@ -153,8 +173,8 @@ def plot_timeline(g, selected):
 def plot_tradeoff(a):
     import matplotlib.pyplot as plt
     fig,ax=plt.subplots(figsize=(8.5,4.2),layout='constrained')
-    markers=['o','s','^','D']; colors=['#707070','#17628a','#388354','#b06b26']
-    for m,mark,color in zip(MODES,markers,colors):
+    markers=['o','s','^','D','P','X']; colors=['#707070','#17628a','#388354','#b06b26','#7548a4','#b54152']
+    for m,mark,color in zip(a.index,markers,colors):
         r=a.loc[m]; ax.scatter(r.net_kwh,r.worst_discomfort_pct,s=86,marker=mark,color=color,label=NAMES[m])
     ax.set_xlabel('Net electricity (kWh)'); ax.set_ylabel('Worst-building discomfort (%)')
     ax.set_ylim(bottom=0); ax.grid(alpha=.2); ax.legend(fontsize=8,loc='best')
@@ -171,8 +191,9 @@ def main():
         st.header('Simulation')
         st.caption('Run the actual local CityLearn backend, or inspect a completed run.')
         window=st.selectbox('Run window',['both',*WINDOWS],format_func=lambda w:'Both windows' if w=='both' else WINDOW_NAMES[w])
+        scenario=st.selectbox('Weather scenario',list(SCENARIOS),format_func=lambda s:SCENARIO_NAMES[s])
         run=st.button('Run new simulation',type='primary')
-        st.caption('Runs all four validated controllers with the original seed-0 checkpoint. The page shows progress until execution completes.')
+        st.caption('Runs all six controllers (four legacy modes and two resource-aware modes) with the original seed-0 checkpoint. The page shows progress until execution completes.')
     if run:
         lines=[]; log_box=st.empty(); progress=st.empty()
         def on_line(line):
@@ -180,7 +201,7 @@ def main():
             if line.startswith('Running '): progress.info(line)
             log_box.code('\n'.join(lines[-12:]),language='text')
         try:
-            prefix,log=launch(window,on_line)
+            prefix,log=launch(window,on_line,scenario)
             st.session_state['latest_project_prefix']=str(prefix)
             progress.success('Simulation completed and output validated.')
             with st.expander('Execution log'):
@@ -198,9 +219,13 @@ def main():
         chosen=st.selectbox('Completed result',runs,index=index,format_func=lambda p:p.name)
     try: trace,summary,cfg=load_results(chosen)
     except Exception as e: st.error(f'Cannot load result: {e}'); st.stop()
+    st.info(f"Viewing scenario: {SCENARIO_NAMES[cfg.get('scenario','nominal')]}")
+    corrected_soc=cfg.get('battery_soc_units')=='fraction_and_kwh_v4'
+    if not corrected_soc and 'resource_aware' in cfg['controllers']:
+        st.warning('Archived pre-correction resource-control run: battery SOC fractions were mistakenly treated as kWh in dispatch. The measured outcomes are historical, not results of the corrected controller. The incorrectly labelled outage-entry energy summary is hidden.')
     with st.sidebar:
         w=st.selectbox('View window',list(cfg['windows']),format_func=lambda w:WINDOW_NAMES[w])
-        controller=st.selectbox('Inspect controller',list(MODES),index=1,format_func=lambda m:NAMES[m])
+        controller=st.selectbox('Inspect controller',list(cfg['controllers']),index=1,format_func=lambda m:NAMES[m])
         building=st.selectbox('Inspect building',[1,2,3],format_func=lambda b:f'Building {b}')
     a=compare_table(summary[summary.window.eq(w)])
     r=a.loc[controller]; base=a.loc['iql']
@@ -228,20 +253,33 @@ def main():
         q=g[g.step.eq(selected)].iloc[0]
         st.write(f"**Decision:** `{q.reason}` · **Occupied:** {'Yes' if q.occupied else 'No'} · **Outage:** {'Yes' if q.outage else 'No'}")
         cols=['temperature_c','lower_c','upper_c','predicted_temperature_c','baseline_cooling','applied_cooling','action_delta','requested_cooling_thermal_kwh','delivered_cooling_thermal_kwh','cooling_delivery_gap_thermal_kwh','battery_soc_raw','solar_generation_kwh']
+        if corrected_soc: cols += ['battery_soc_kwh','battery_capacity_kwh']
         st.dataframe(pd.DataFrame({'Quantity':cols,'Value':[q[c] for c in cols]}).round(5),hide_index=True,use_container_width=True)
-        st.caption('Battery SOC is displayed in the simulator’s raw units. Missing predictions mean the predictive layer was not applied.')
+        st.caption('battery_soc_raw is a fraction (0–1); battery_soc_kwh is stored energy in corrected runs. Missing predictions mean the predictive layer was not applied.')
     with tab3:
         st.subheader('Power-outage response')
         if not r.outage_building_steps:
             st.info('No power outage occurs in the selected controlled window. Select the outage-inclusive demonstration to inspect fallback.')
         else:
-            st.warning('During affected steps the guarded controllers retain IQL cooling actions. This is fallback behavior, not optimized outage resilience.')
+            st.warning('Legacy guarded controllers retain IQL during outages. Resource-aware dispatch instead estimates available power and coordinates battery discharge with cooling; actual delivered service is measured. Battery-readiness mode additionally maintains a standing charge target during normal operation. No resilience guarantee.')
             outage_fields=['outage_building_steps','outage_fallback_n','outage_occupied_steps','outage_occupied_discomfort_pct','outage_occupied_mean_violation_c','outage_cooling_delivery_gap_thermal_kwh']
+            outage_fields += [k for k in ('outage_dispatch_n','outage_unserved_nonshiftable_kwh','outage_unserved_dhw_thermal_kwh','outage_delivered_cooling_thermal_kwh','outage_battery_discharge_kwh','outage_entry_soc_kwh','normal_battery_charge_kwh','readiness_override_n') if k in a.columns]
+            if not corrected_soc:
+                outage_fields=[k for k in outage_fields if k!='outage_entry_soc_kwh']
             st.dataframe(a[outage_fields].rename(index=NAMES).round(3),use_container_width=True)
             allg=trace[(trace.window==w)&(trace.controller==controller)&trace.outage]
             if len(allg):
                 st.write('Affected steps by building')
                 st.dataframe(allg.groupby('building').agg(outage_steps=('step','size'),thermal_gap_kwh=('cooling_delivery_gap_thermal_kwh','sum'),mean_violation_c=('violation_c','mean')).round(3),use_container_width=True)
+        st.subheader('Battery charge level over time')
+        battery_fig, battery_ax=plt.subplots(figsize=(9,3),layout='constrained')
+        for mode in cfg['controllers']:
+            h=trace[(trace.window==w)&(trace.controller==mode)&(trace.building==building)].sort_values('step')
+            battery_ax.plot(h.step,100.*h.battery_soc_raw,label=NAMES[mode])
+        for t in g.loc[g.outage,'step']:
+            battery_ax.axvspan(t-.5,t+.5,color='#b52d3a',alpha=.10,lw=0)
+        battery_ax.set(xlabel='Simulator step',ylabel='State of charge (%)')
+        battery_ax.legend(fontsize=7); st.pyplot(battery_fig); plt.close(battery_fig)
         with st.expander('Run configuration and limitations'):
             st.json(cfg)
     with st.sidebar:
